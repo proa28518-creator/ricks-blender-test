@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ffmpeg mesa-vulkan-drivers libvulkan1 \
-            libxkbcommon0 libxrender1 libxi6 libxfixes3 libxxf86vm1 libx11-6 libxext6
+            libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxxf86vm1 libx11-6 libxext6
 
       - name: Download Blender 4.2 LTS
         run: |

@@ -575,7 +575,10 @@ def main():
         bpy.context.scene.render.filepath = os.path.join(frames_dir, "frame_")
         bpy.context.scene.render.image_settings.file_format = "PNG"
         bpy.ops.render.render(animation=True)
-        print(f"RENDERED ANIMATION frames 1-{bpy.context.scene.frame_end} -> {frames_dir}")
+        made = [f for f in os.listdir(frames_dir) if f.endswith(".png")]
+        print(f"RENDERED ANIMATION frames 1-{bpy.context.scene.frame_end} -> {frames_dir} ({len(made)} pngs)")
+        if not made:
+            raise RuntimeError("Animation render produced 0 frames (check EGL/Vulkan on this machine)")
 
 
 if __name__ == "__main__":
