@@ -15,7 +15,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: write
     steps:
@@ -66,8 +66,9 @@ jobs:
             --end-frame "${{ inputs.end_frame }}" \
             --percent "${{ inputs.percent }}" \
             --render-anim \
-            --samples 16 \
+            --samples 8 \
             --no-motion-blur \
+            --fast-ci \
             --outdir out 2>&1 | tee out/render.log
           ls out/frames | head; ls out/frames | wc -l
 
@@ -94,6 +95,8 @@ jobs:
           cp out/still_*.png results/ 2>/dev/null || true
           cp out/qc.json out/qc.txt out/render.log results/ 2>/dev/null || true
           cp out/test10.blend results/ 2>/dev/null || true
+          cp out/frames/frame_0001.png out/frames/frame_0150.png out/frames/frame_0300.png results/ 2>/dev/null || true
+          ls out/frames 2>/dev/null | wc -l > results/frames_count.txt || true
           git add results || true
           git commit -m "10s blender test results" || true
           git push --force origin renders

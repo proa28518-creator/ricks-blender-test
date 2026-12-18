@@ -537,6 +537,7 @@ def main():
     ap.add_argument("--render-anim", action="store_true", help="render the whole timeline to PNG sequence in outdir/frames")
     ap.add_argument("--samples", type=int, default=64, help="EEVEE TAA render samples (16 = fast CI test)")
     ap.add_argument("--no-motion-blur", action="store_true", help="disable motion blur (fast CI test)")
+    ap.add_argument("--fast-ci", action="store_true", help="turn off soft shadows/AO/raytracing for software-render CI")
     args, _ = ap.parse_known_args(argv)
 
     clear_scene()
@@ -550,6 +551,12 @@ def main():
         pass
     if args.no_motion_blur:
         bpy.context.scene.render.use_motion_blur = False
+    if args.fast_ci:
+        ee = bpy.context.scene.eevee
+        for prop in ("use_soft_shadows", "use_gtao", "use_bloom", "use_raytracing"):
+            if hasattr(ee, prop):
+                try: setattr(ee, prop, False)
+                except Exception: pass
     add_lights()
 
     sets = collection("SETS")
