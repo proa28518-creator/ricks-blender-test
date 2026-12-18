@@ -1,0 +1,81 @@
+{
+ "meta": {
+  "duration": 10.0,
+  "width": 270,
+  "height": 480,
+  "fps": 30.0
+ },
+ "cuts_gt_0.25": [],
+ "motion": {
+  "frames": 300,
+  "mad_mean": 3.47,
+  "mad_max": 37.22,
+  "still_pct_lt1.5": 24.1,
+  "top_motion": [
+   [
+    7.43,
+    37.2
+   ],
+   [
+    7.6,
+    35.4
+   ],
+   [
+    7.47,
+    30.1
+   ],
+   [
+    7.63,
+    25.2
+   ],
+   [
+    7.5,
+    20.8
+   ]
+  ],
+  "mad_first2s_max": 3.4
+ },
+ "exact_dup_frames": 0,
+ "frames_hashed": 300,
+ "audio_db": {}
+}
+
+--- QC gates (references/qc-targets.md) ---
+FAIL  duration 38-45s: 10.0s
+FAIL  1080x1920: 270x480
+PASS  hard cuts <=4: 0 cuts @ []
+PASS  dup frames = 0: 0
+FAIL  still% < 8%: 24.1%
+FAIL  motion spike >=60: max 37.22
+FAIL  hook: first2s MAD >=25: 3.4
+FAIL  audio max <= -1.5dB: max NonedB
+
+Saved: 'out/frames/frame_0293.png'
+Time: 00:00.73 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0294.png'
+Time: 00:00.73 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0295.png'
+Time: 00:00.71 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0296.png'
+Time: 00:00.72 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0297.png'
+Time: 00:00.72 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0298.png'
+Time: 00:00.71 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0299.png'
+Time: 00:00.72 (Saving: 00:00.01)
+
+Saved: 'out/frames/frame_0300.png'
+Time: 00:00.71 (Saving: 00:00.01)
+
+Info: Saved "test10.blend"
+SAVED out/test10.blend  characters=['kid', 'scientist', 'brainiac', 'alarm']
+RENDERED ANIMATION frames 1-300 -> out/frames (300 pngs)
+
+Blender quit

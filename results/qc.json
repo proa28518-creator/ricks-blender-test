@@ -1,0 +1,41 @@
+{
+ "meta": {
+  "duration": 10.0,
+  "width": 270,
+  "height": 480,
+  "fps": 30.0
+ },
+ "cuts_gt_0.25": [],
+ "motion": {
+  "frames": 300,
+  "mad_mean": 3.47,
+  "mad_max": 37.22,
+  "still_pct_lt1.5": 24.1,
+  "top_motion": [
+   [
+    7.43,
+    37.2
+   ],
+   [
+    7.6,
+    35.4
+   ],
+   [
+    7.47,
+    30.1
+   ],
+   [
+    7.63,
+    25.2
+   ],
+   [
+    7.5,
+    20.8
+   ]
+  ],
+  "mad_first2s_max": 3.4
+ },
+ "exact_dup_frames": 0,
+ "frames_hashed": 300,
+ "audio_db": {}
+}
