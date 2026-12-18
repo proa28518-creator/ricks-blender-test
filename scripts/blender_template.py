@@ -486,8 +486,8 @@ def move_whip_zoom_eye(cam, eye_world, f0, f1):
     eye = Vector(eye_world)
     key_look(cam, f0, (eye.x - 1.2, eye.y + 2.4, eye.z + 0.5), eye)
     cam.data.lens = 28; cam.data.keyframe_insert("lens", frame=f0)
-    key_look(cam, f1, (eye.x, eye.y + 0.55, eye.z), eye)
-    cam.data.lens = 85; cam.data.keyframe_insert("lens", frame=f1)
+    key_look(cam, f1, (eye.x, eye.y + 0.85, eye.z), eye)
+    cam.data.lens = 60; cam.data.keyframe_insert("lens", frame=f1)
 
 
 def move_push_portal(cam, f0, f1, start, mid, end, target):
@@ -561,6 +561,7 @@ def main():
     add_lights()
 
     sets = collection("SETS")
+    box("Ground", (0, 1.0, -0.06), (7.0, 7.0, 0.05), "#79B473", sets, outline_thin=False)
     make_tower(sets)
     chars = {}
     wanted = [c.strip() for c in args.characters.split(",") if c.strip()]
