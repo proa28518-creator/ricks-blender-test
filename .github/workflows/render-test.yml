@@ -1,0 +1,82 @@
+name: render 10s blender test
+
+on:
+  workflow_dispatch:
+    inputs:
+      end_frame:
+        description: 'Last frame (300 = 10s at 30fps)'
+        type: string
+        default: '300'
+      percent:
+        description: 'Render resolution percentage (50 = fast test)'
+        type: string
+        default: '50'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install python deps
+        run: pip install numpy
+
+      - name: Install system deps (ffmpeg + software Vulkan for EEVEE)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg mesa-vulkan-drivers libvulkan1 \
+            libxkbcommon0 libxrender1 libxi6 libxfixes3 libxxf86vm1 libx11-6 libxext6
+
+      - name: Download Blender 4.2 LTS
+        run: |
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          tar -xf blender-4.2.0-linux-x64.tar.xz
+          ./blender-4.2.0-linux-x64/blender --version | head -2
+
+      - name: Build scene and render test frames
+        env:
+          VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+        run: |
+          mkdir -p out
+          ./blender-4.2.0-linux-x64/blender -b --factory-startup \
+            --python scripts/blender_template.py -- \
+            --name test10 \
+            --end-frame "${{ inputs.end_frame }}" \
+            --percent "${{ inputs.percent }}" \
+            --render-anim \
+            --outdir out 2>&1 | tee out/render.log
+          ls out/frames | head; ls out/frames | wc -l
+
+      - name: Encode mp4, contact sheet, QC measure
+        run: |
+          ffmpeg -y -v error -framerate 30 -i "out/frames/frame_%04d.png" \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 out/test10.mp4
+          ffmpeg -y -v error -i out/test10.mp4 -vf "fps=1,scale=216:384,tile=5x2:margin=3:padding=3" -frames:v 1 out/contact.jpg
+          cp out/frames/frame_0001.png out/still_0001.png
+          cp out/frames/frame_0150.png out/still_0150.png
+          cp out/frames/frame_0300.png out/still_0300.png
+          python3 scripts/measure_video.py out/test10.mp4 --json out/qc.json | tee out/qc.txt || true
+          tail -30 out/render.log >> out/qc.txt || true
+
+      - name: Publish results via git branch
+        if: ${{ always() }}
+        run: |
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git checkout -B renders
+          mkdir -p results
+          cp out/test10.mp4 results/ 2>/dev/null || true
+          cp out/contact.jpg results/ 2>/dev/null || true
+          cp out/still_*.png results/ 2>/dev/null || true
+          cp out/qc.json out/qc.txt out/render.log results/ 2>/dev/null || true
+          cp out/test10.blend results/ 2>/dev/null || true
+          git add results || true
+          git commit -m "10s blender test results" || true
+          git push --force origin renders
