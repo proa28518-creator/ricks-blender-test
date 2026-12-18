@@ -286,12 +286,12 @@ def build_character(name, spec, loc=(0, 0, 0)):
         head_z, head_r = 1.52, 0.40
         hat = spec.get("hat", "none")
         if hat != "none":
-            sphere(f"{name}_hair", head_r * 1.03, (0, -0.015, head_z + 0.115),
+            sphere(f"{name}_hair", head_r * 1.04, (0, -0.02, head_z + 0.17),
                    make_mat(f"{name}_hat", spec.get("hat_color", spec.get("hair", "#222"))),
-                   col, scale=(1.0, 0.8, 0.62), parent=root, outline=False)
+                   col, scale=(1.02, 0.82, 0.48), parent=root, outline=False)
         elif spec.get("hair"):
-            sphere(f"{name}_hair", head_r * 1.02, (0, -0.03, head_z + 0.10),
-                   make_mat(f"{name}_hair", spec["hair"]), col, scale=(1.0, 0.8, 0.6), parent=root, outline=False)
+            sphere(f"{name}_hair", head_r * 1.03, (0, -0.035, head_z + 0.16),
+                   make_mat(f"{name}_hair", spec["hair"]), col, scale=(1.02, 0.82, 0.46), parent=root, outline=False)
 
     # face pages (only first pose visible; switch with stepped keyframes)
     faces = {}
@@ -299,8 +299,8 @@ def build_character(name, spec, loc=(0, 0, 0)):
         if is_object and pose not in ("normal", "shocked", "grin"):
             faces[pose] = None
             continue
-        fp = face_plane(f"{name}_face_{pose}", 0.56, pose, col)
-        fp.location = (0, head_r * 0.80, head_z - 0.02)
+        fp = face_plane(f"{name}_face_{pose}", 0.50, pose, col)
+        fp.location = (0, head_r * 0.90, head_z - 0.02)
         set_parent(fp, root)
         faces[pose] = fp
 
@@ -381,7 +381,7 @@ def make_tower(col, height=9.0):
         for c in list(o.users_collection): c.objects.unlink(o)
         col.objects.link(o)
     box("TowerSign", (0, -0.85, height * 0.72), (0.55, 0.06, 2.2), "#1D3A8A", col)
-    box("TowerNet", (0, 0, 0.6), (1.3, 1.3, 0.06), "#8A4A2B", col)
+    box("TowerNet", (0, 0, 0.14), (1.25, 1.25, 0.035), "#8A4A2B", col)
 
 
 def make_desk_set(col):
@@ -474,7 +474,7 @@ def move_orbit_fall(cam, center, f0, f1, radius=2.8, z_top=4.6, z_bot=1.7, roll_
     for i in range(steps + 1):
         t = i / steps
         f = int(f0 + t * (f1 - f0))
-        a = math.radians(-35 + 195 * t)
+        a = math.radians(-50 + 120 * t)
         loc = (center.x + radius * math.sin(a), center.y + radius * math.cos(a),
                z_top + (z_bot - z_top) * t)
         tgt = (center.x, center.y, 2.1 - 0.9 * t)
@@ -511,8 +511,9 @@ def move_dolly_rack_focus(cam, f0, f1, cam_end_loc, target, focus_far, focus_nea
     cam.data.dof.keyframe_insert("aperture_fstop", frame=f1)
 
 
-def move_lockoff_drift(cam, f0, f1, loc, target, drift=(0.35, -0.15, 0.05)):
+def move_lockoff_drift(cam, f0, f1, loc, target, drift=(0.35, -0.15, 0.05), lens=28):
     """Move 8: near-lockoff that NEVER fully stops (visible slow drift)."""
+    cam.data.lens = lens; cam.data.keyframe_insert("lens", frame=f0)
     key_look(cam, f0, loc, target)
     key_look(cam, f1, (loc[0] + drift[0], loc[1] + drift[1], loc[2] + drift[2]), target, roll_deg=2)
 
@@ -565,15 +566,15 @@ def main():
     wanted = [c.strip() for c in args.characters.split(",") if c.strip()]
     for i, cname in enumerate(wanted):
         spec = CHARACTERS.get(cname, {"skin": "#FFF6EA", "hair": "#222", "torso": "#88AA88", "hat": "none"})
-        chars[cname] = build_character(cname, spec, loc=(i * 1.1 - (len(wanted) - 1) * 0.55, 0, 0.0))
+        chars[cname] = build_character(cname, spec, loc=(i * 1.1 - (len(wanted) - 1) * 0.55, 1.9, 0.0))
         set_face(chars[cname], "normal", 1)
 
     cam = make_camera()
-    center = Vector((0, 0, 1.4))
-    move_orbit_fall(cam, center, 1, 7 * FPS)
-    move_whip_zoom_eye(cam, Vector((0, 0.35, 1.55)), 7 * FPS, 7 * FPS + 18)
-    move_lockoff_drift(cam, 8 * FPS, 20 * FPS, (0, 4.4, 1.6), center)
-    move_loop_pullback(cam, 38 * FPS, 40 * FPS, (0, 5.4, 2.8), Vector((0, 0, 3.0)))
+    center = Vector((0, 1.9, 1.35))
+    move_orbit_fall(cam, center, 1, 7 * FPS, radius=3.4, z_top=3.4, z_bot=1.6, roll_deg=35)
+    move_whip_zoom_eye(cam, Vector((0, 2.25, 1.55)), 7 * FPS, 7 * FPS + 18)
+    move_lockoff_drift(cam, 8 * FPS, 20 * FPS, (0, 5.6, 1.7), center)
+    move_loop_pullback(cam, 38 * FPS, 40 * FPS, (0, 6.4, 3.0), Vector((0, 0.4, 2.6)))
 
     os.makedirs(args.outdir, exist_ok=True)
     blend_path = os.path.join(args.outdir, f"{args.name}.blend")
