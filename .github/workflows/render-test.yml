@@ -36,7 +36,7 @@ jobs:
 
       - name: Download Blender 4.2 LTS
         run: |
-          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          wget -q --tries=4 --waitretry=5 --retry-connrefused https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
           tar -xf blender-4.2.0-linux-x64.tar.xz
           ./blender-4.2.0-linux-x64/blender --version | head -2
 
