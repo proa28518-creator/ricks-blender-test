@@ -52,8 +52,16 @@ def setup_scene():
     sc.render.resolution_percentage = 100
     sc.render.fps = FPS
     sc.render.use_motion_blur = True
-    sc.motion_blur.shutter = 0.5
-    sc.motion_blur.steps = 2
+    # MotionBlurSettings location differs across versions (scene.motion_blur on 3.x,
+    # render/eevee props on 4.x) — set whichever exists, never crash the build.
+    for mb_owner in (getattr(sc, "motion_blur", None), getattr(sc.render, "motion_blur", None),
+                     getattr(sc, "eevee", None)):
+        if mb_owner is None:
+            continue
+        for prop, val in (("shutter", 0.5), ("steps", 2), ("motion_blur_steps", 2)):
+            if hasattr(mb_owner, prop):
+                try: setattr(mb_owner, prop, val)
+                except Exception: pass
     sc.render.film_transparent = False
     try:
         sc.eevee.use_soft_shadows = True

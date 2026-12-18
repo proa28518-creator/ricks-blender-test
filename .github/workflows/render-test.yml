@@ -45,7 +45,7 @@ jobs:
           VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
         run: |
           mkdir -p out
-          ./blender-4.2.0-linux-x64/blender -b --factory-startup \
+          ./blender-4.2.0-linux-x64/blender -b --factory-startup --python-exit-code 1 \
             --python scripts/blender_template.py -- \
             --name test10 \
             --end-frame "${{ inputs.end_frame }}" \
