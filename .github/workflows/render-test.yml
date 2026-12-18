@@ -34,18 +34,33 @@ jobs:
           sudo apt-get install -y -q ffmpeg mesa-vulkan-drivers libvulkan1 \
             libegl1 libgl1 libgles2 libxkbcommon0 libxrender1 libxi6 libxfixes3 libxxf86vm1 libx11-6 libxext6
 
-      - name: Download Blender 4.2 LTS
+      - name: Download Blender 4.2 LTS (mirrors + apt fallback)
         run: |
-          wget -q --tries=4 --waitretry=5 --retry-connrefused https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
-          tar -xf blender-4.2.0-linux-x64.tar.xz
-          ./blender-4.2.0-linux-x64/blender --version | head -2
+          BIN=""
+          for url in \
+            "https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz" \
+            "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz" \
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz" \
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"; do
+            echo "trying $url"
+            if wget -q --tries=2 --timeout=60 "$url" && tar -xf blender-4.2.0-linux-x64.tar.xz; then
+              BIN="$PWD/blender-4.2.0-linux-x64/blender"; break
+            fi
+          done
+          if [ -z "$BIN" ]; then
+            echo "all mirrors failed, falling back to apt blender"
+            sudo apt-get install -y -q blender
+            BIN="$(which blender)"
+          fi
+          echo "BLENDER_BIN=$BIN" >> "$GITHUB_ENV"
+          "$BIN" --version | head -2
 
       - name: Build scene and render test frames
         env:
           VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
         run: |
           mkdir -p out
-          ./blender-4.2.0-linux-x64/blender -b --factory-startup --python-exit-code 1 \
+          "$BLENDER_BIN" -b --factory-startup --python-exit-code 1 \
             --python scripts/blender_template.py -- \
             --name test10 \
             --end-frame "${{ inputs.end_frame }}" \
