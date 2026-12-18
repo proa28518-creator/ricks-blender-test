@@ -51,6 +51,8 @@ jobs:
             --end-frame "${{ inputs.end_frame }}" \
             --percent "${{ inputs.percent }}" \
             --render-anim \
+            --samples 16 \
+            --no-motion-blur \
             --outdir out 2>&1 | tee out/render.log
           ls out/frames | head; ls out/frames | wc -l
 

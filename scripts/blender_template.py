@@ -535,6 +535,8 @@ def main():
     ap.add_argument("--end-frame", type=int, default=0, help="if >0, set timeline end (e.g. 300 = 10s test)")
     ap.add_argument("--percent", type=int, default=100, help="render resolution percentage")
     ap.add_argument("--render-anim", action="store_true", help="render the whole timeline to PNG sequence in outdir/frames")
+    ap.add_argument("--samples", type=int, default=64, help="EEVEE TAA render samples (16 = fast CI test)")
+    ap.add_argument("--no-motion-blur", action="store_true", help="disable motion blur (fast CI test)")
     args, _ = ap.parse_known_args(argv)
 
     clear_scene()
@@ -542,6 +544,12 @@ def main():
     if args.end_frame > 0:
         bpy.context.scene.frame_end = args.end_frame
     bpy.context.scene.render.resolution_percentage = args.percent
+    try:
+        bpy.context.scene.eevee.taa_render_samples = args.samples
+    except Exception:
+        pass
+    if args.no_motion_blur:
+        bpy.context.scene.render.use_motion_blur = False
     add_lights()
 
     sets = collection("SETS")
